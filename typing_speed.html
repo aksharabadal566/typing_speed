@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Typing Speed Game</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+    }
+
+    body {
+      background: linear-gradient(135deg, #4facfe, #00f2fe);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .container {
+      background: white;
+      padding: 2rem 3rem;
+      border-radius: 20px;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+      text-align: center;
+      max-width: 600px;
+      width: 100%;
+    }
+
+    h1 {
+      color: #333;
+      margin-bottom: 0.5rem;
+    }
+
+    #timer {
+      font-size: 1.2rem;
+      color: #0077ff;
+      margin-bottom: 1rem;
+    }
+
+    #quote {
+      font-size: 1.1rem;
+      color: #444;
+      background: #f5f5f5;
+      padding: 1rem;
+      border-radius: 10px;
+      margin-bottom: 1rem;
+    }
+
+    textarea {
+      width: 100%;
+      height: 100px;
+      padding: 10px;
+      border-radius: 10px;
+      border: 2px solid #ccc;
+      font-size: 1rem;
+      outline: none;
+      transition: border 0.3s;
+    }
+
+    textarea:focus {
+      border-color: #0077ff;
+    }
+
+    button {
+      background-color: #0077ff;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      font-size: 1rem;
+      border-radius: 10px;
+      cursor: pointer;
+      margin-top: 1rem;
+      transition: background 0.3s;
+    }
+
+    button:hover {
+      background-color: #005ae0;
+    }
+
+    #result {
+      margin-top: 1rem;
+      font-size: 1.1rem;
+      color: #333;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1> Typing Speed Game</h1>
+    <div id="timer">⏱ Time Left: <span id="time">30</span>s</div>
+    <p id="quote">Click "Start" to begin!</p>
+    <textarea id="input" placeholder="Start typing here..." disabled></textarea>
+    <div id="result"></div>
+    <button id="startBtn">Start Game</button>
+  </div>
+
+  <script>
+    const quotes = [
+      "The quick brown fox jumps over the lazy dog.",
+      "JavaScript makes web pages dynamic and interactive.",
+      "Practice typing every day to improve your speed.",
+      "Frontend developers bring designs to life using React and CSS.",
+      "Typing fast is all about rhythm, accuracy, and consistency."
+    ];
+
+    const quoteEl = document.getElementById('quote');
+    const inputEl = document.getElementById('input');
+    const timerEl = document.getElementById('time');
+    const resultEl = document.getElementById('result');
+    const startBtn = document.getElementById('startBtn');
+
+    let timeLeft = 30;
+    let timer;
+    let startTime;
+    let currentQuote = "";
+
+    function getRandomQuote() {
+      return quotes[Math.floor(Math.random() * quotes.length)];
+    }
+
+    function startGame() {
+      inputEl.disabled = false;
+      inputEl.value = "";
+      resultEl.textContent = "";
+      inputEl.focus();
+      timeLeft = 30;
+      timerEl.textContent = timeLeft;
+      currentQuote = getRandomQuote();
+      quoteEl.textContent = currentQuote;
+      startTime = new Date().getTime();
+
+      timer = setInterval(() => {
+        timeLeft--;
+        timerEl.textContent = timeLeft;
+        if (timeLeft <= 0) endGame();
+      }, 1000);
+    }
+
+    function endGame() {
+      clearInterval(timer);
+      inputEl.disabled = true;
+      const typedText = inputEl.value.trim();
+      const wordsTyped = typedText.split(" ").filter(w => w).length;
+      const wpm = Math.round((wordsTyped / 30) * 60);
+      const accuracy = calculateAccuracy(typedText, currentQuote);
+      resultEl.innerHTML = ` <b>Time's up!</b><br> Speed: ${wpm} WPM<br> Accuracy: ${accuracy}%`;
+    }
+
+    function calculateAccuracy(typed, original) {
+      const typedWords = typed.split(" ");
+      const originalWords = original.split(" ");
+      let correct = 0;
+      for (let i = 0; i < Math.min(typedWords.length, originalWords.length); i++) {
+        if (typedWords[i] === originalWords[i]) correct++;
+      }
+      return Math.round((correct / originalWords.length) * 100);
+    }
+
+    startBtn.addEventListener("click", () => {
+      clearInterval(timer);
+      startGame();
+    });
+  </script>
+</body>
+</html>
